@@ -4,7 +4,14 @@ cd "$(dirname "$0")"
 APP="Media Viewer.app"
 rm -rf "$APP"
 mkdir -p "$APP/Contents/MacOS" "$APP/Contents/Resources"
-swiftc -O MediaViewer.swift -o "$APP/Contents/MacOS/MediaViewer" -framework AppKit -framework AVKit -framework AVFoundation -framework ImageIO
+# Universal binary: Apple Silicon + Intel
+TMP=$(mktemp -d)
+for arch in arm64 x86_64; do
+  swiftc -O -target $arch-apple-macos13.0 MediaViewer.swift -o "$TMP/MediaViewer-$arch" \
+    -framework AppKit -framework AVKit -framework AVFoundation -framework ImageIO
+done
+lipo -create "$TMP/MediaViewer-arm64" "$TMP/MediaViewer-x86_64" -output "$APP/Contents/MacOS/MediaViewer"
+rm -rf "$TMP"
 cat > "$APP/Contents/Info.plist" <<PL
 <?xml version="1.0" encoding="UTF-8"?>
 <!DOCTYPE plist PUBLIC "-//Apple//DTD PLIST 1.0//EN" "http://www.apple.com/DTDs/PropertyList-1.0.dtd">

@@ -1,3 +1,4 @@
 Media Viewer.app/
 *.bak*
 .DS_Store
+dist/
